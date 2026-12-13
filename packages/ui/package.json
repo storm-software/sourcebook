@@ -14,20 +14,21 @@
     },
     "./package.json": "./package.json"
   },
-  "files": [
-    "dist"
-  ],
+  "files": ["dist"],
   "dependencies": {
     "@cyclone-ui/helpers": "catalog:",
     "@cyclone-ui/state": "catalog:",
     "@sourcebook/core": "workspace:*",
     "@tamagui/adapt": "catalog:",
     "@tamagui/animate-presence": "catalog:",
+    "@tamagui/avatar": "3.3.2",
     "@tamagui/constants": "catalog:",
     "@tamagui/core": "catalog:",
     "@tamagui/create-context": "catalog:",
     "@tamagui/dialog": "catalog:",
+    "@tamagui/dismissable": "3.3.2",
     "@tamagui/floating": "catalog:",
+    "@tamagui/font-size": "3.3.2",
     "@tamagui/get-font-sized": "catalog:",
     "@tamagui/group": "catalog:",
     "@tamagui/helpers": "catalog:",
@@ -38,6 +39,7 @@
     "@tamagui/popper": "catalog:",
     "@tamagui/scroll-view": "catalog:",
     "@tamagui/sheet": "catalog:",
+    "@tamagui/slider": "3.3.2",
     "@tamagui/stacks": "catalog:",
     "@tamagui/tabs": "catalog:",
     "@tamagui/text": "catalog:",

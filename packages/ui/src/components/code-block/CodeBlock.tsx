@@ -1,8 +1,8 @@
 "use client";
 
-import { Button } from "../button";
-import { ClipboardText, ThemeableIcon } from "../icons";
-import { Check } from "../icons/vectors";
+import type { CopyButtonProps } from "../copy-button";
+import { CopyButton } from "../copy-button";
+import { ThemeableIcon } from "../icons";
 import { ScrollView } from "../scroll-view";
 import type { TamaguiElement } from "@tamagui/core";
 import {
@@ -26,10 +26,7 @@ import {
   cloneElement,
   forwardRef,
   isValidElement,
-  useCallback,
-  useEffect,
-  useRef,
-  useState
+  useRef
 } from "react";
 
 const CODE_BLOCK_STYLES = `
@@ -183,11 +180,10 @@ export const Pre = createStyledHOC(CodeBlockPre, (props, forwardedRef) => (
 ));
 
 export interface CodeBlockCopyButtonProps extends Omit<
-  ComponentProps<typeof Button>,
-  "children" | "onPress"
+  CopyButtonProps,
+  "value" | "children" | "onPress"
 > {
   containerRef: RefObject<HTMLElement | null>;
-  copiedDuration?: number;
 }
 
 const getCopyText = (container: HTMLElement | null) => {
@@ -204,92 +200,12 @@ const getCopyText = (container: HTMLElement | null) => {
   return clone.textContent ?? "";
 };
 
-const writeClipboard = async (text: string) => {
-  if (typeof navigator !== "undefined" && navigator.clipboard) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-
-  if (typeof document === "undefined") {
-    throw new TypeError(
-      "Clipboard access is not available in this environment."
-    );
-  }
-
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.style.position = "fixed";
-  textarea.style.opacity = "0";
-  document.body.append(textarea);
-  textarea.select();
-
-  const copied = document.execCommand("copy");
-  textarea.remove();
-  if (!copied) {
-    throw new Error("The browser rejected the clipboard operation.");
-  }
-};
-
 export const CodeBlockCopyButton = ({
   containerRef,
-  copiedDuration = 2000,
-  theme,
   ...props
-}: CodeBlockCopyButtonProps) => {
-  const [copied, setCopied] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    },
-    []
-  );
-
-  const handleCopy = useCallback(async () => {
-    const text = getCopyText(containerRef.current);
-    if (text === null) {
-      return;
-    }
-
-    try {
-      await writeClipboard(text);
-      setCopied(true);
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-      timeoutRef.current = setTimeout(() => setCopied(false), copiedDuration);
-    } catch {
-      setCopied(false);
-    }
-  }, [containerRef, copiedDuration]);
-
-  const onPress = useCallback(() => {
-    void handleCopy();
-  }, [handleCopy]);
-
-  return (
-    <Button
-      {...props}
-      theme={theme}
-      aria-label={copied ? "Copied text" : "Copy text"}
-      tooltip={copied ? "Copied to clipboard" : "Copy to clipboard"}
-      data-checked={copied || undefined}
-      variant="ghost"
-      ghostOpacity={0.5}
-      size="8xl"
-      color={copied ? "primary" : "ink"}
-      circular={true}
-      flexGrow={0}
-      onPress={onPress}>
-      <Button.Icon size="8xl">
-        {copied ? <Check strokeWidth={3} /> : <ClipboardText />}
-      </Button.Icon>
-    </Button>
-  );
-};
+}: CodeBlockCopyButtonProps) => (
+  <CopyButton animate={false} {...props} value={() => getCopyText(containerRef.current)} />
+);
 
 const DefaultActions = ({ children, className }: CodeBlockActionsProps) =>
   children ? (
@@ -474,20 +390,36 @@ export const CodeBlockTabsList = forwardRef<
   />
 ));
 
-export type CodeBlockTabsTriggerProps = ComponentProps<typeof TamaguiTabs.Tab>;
+export type CodeBlockTabsTriggerProps = ComponentProps<
+  typeof TamaguiTabs.Tab
+> & {
+  /** Shown before the label, in the label's color (draw it with `currentColor`). */
+  icon?: ReactNode;
+};
 export const CodeBlockTabsTrigger = forwardRef<
   TamaguiElement,
   CodeBlockTabsTriggerProps
->(({ children, value, ...props }, forwardedRef) => {
+>(({ children, value, icon, ...props }, forwardedRef) => {
   const active = useTabsContext().value === value;
+  const color = active
+    ? "emphasis-active group-hover/cyclone-code-block-tabs-trigger:emphasis-hovered"
+    : "emphasis-inactive group-hover/cyclone-code-block-tabs-trigger:emphasis-hovered";
 
   return (
     <TamaguiTabs.Tab
       ref={forwardedRef}
+      // Before `props` so callers can round the corners differently.
+      borderTopLeftRadius="container"
+      borderTopRightRadius="container"
+      borderBottomLeftRadius={0}
+      borderBottomRightRadius={0}
       {...props}
       value={value}
       transition="200ms"
       group="cyclone-code-block-tabs-trigger"
+      flexDirection="row"
+      alignItems="center"
+      gap="xl"
       flexGrow={0}
       flexShrink={0}
       paddingHorizontal="2xl"
@@ -498,10 +430,6 @@ export const CodeBlockTabsTrigger = forwardRef<
       borderRightColor="hairline"
       borderLeftColor="hairline"
       borderBottomColor={active ? "elevated" : "hairline"}
-      borderTopLeftRadius="container"
-      borderTopRightRadius="container"
-      borderBottomLeftRadius={0}
-      borderBottomRightRadius={0}
       backgroundColor={
         active
           ? "elevated hover:elevated press:elevated focus:elevated"
@@ -509,13 +437,15 @@ export const CodeBlockTabsTrigger = forwardRef<
       }
       cursor="pointer"
       className="cyclone-code-block-tabs-trigger">
+      {icon ? (
+        // A Text so `currentColor` follows the label's hover color.
+        <Text transition="200ms" color={color} display="flex">
+          {icon}
+        </Text>
+      ) : null}
       <Text
         transition="200ms"
-        color={
-          active
-            ? "emphasis-active group-hover/cyclone-code-block-tabs-trigger:emphasis-hovered"
-            : "emphasis-inactive group-hover/cyclone-code-block-tabs-trigger:emphasis-hovered"
-        }
+        color={color}
         fontFamily="display"
         fontSize="sm"
         lineHeight="xs"

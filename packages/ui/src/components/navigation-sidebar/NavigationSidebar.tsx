@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "../avatar";
 import { BodyText } from "../body-text";
 import { ArrowsVertical, ChevronRight, Search } from "../icons";
 import { Kbd, KbdGroup } from "../kbd";
@@ -15,15 +16,6 @@ import {
 } from "@tamagui/core";
 import type { ReactNode } from "react";
 import { useId, useState } from "react";
-
-/** Up to two initials, such as `DM` for "Dana Mireles". */
-const getNavigationSidebarInitials = (name: string, max = 2) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, max)
-    .map(word => word[0]!.toUpperCase())
-    .join("");
 
 const NavigationSidebarFrame = styled(View, {
   displayName: "NavigationSidebar",
@@ -55,7 +47,7 @@ const NavigationSidebarHeader = styled(View, {
   flexDirection: "column",
   gap: "2xl",
   padding: "4xl",
-  paddingBottom: "md"
+  paddingBottom: "2xl"
 });
 
 const NavigationSidebarBodyContent = styled(View, {
@@ -102,67 +94,33 @@ const NavigationSidebarIcon = styled(Text, {
   } as const
 });
 
-const NavigationSidebarAvatar = styled(View, {
-  displayName: "NavigationSidebarAvatar",
+// A workspace logo.
+const NavigationSidebarLogo = styled(View, {
+  displayName: "NavigationSidebarLogo",
   flexShrink: 0,
   width: "8xl",
   height: "8xl",
   alignItems: "center",
   justifyContent: "center",
   overflow: "hidden",
-
-  variants: {
-    shape: {
-      // A workspace logo.
-      square: {
-        backgroundColor: "emphasis",
-        borderRadius: "lg"
-      },
-      // A person.
-      circle: {
-        borderWidth: 1,
-        borderColor: "hairline",
-        borderRadius: "full"
-      }
-    }
-  } as const
-});
-
-const NavigationSidebarAvatarText = styled(BodyText, {
-  render: "span",
-  size: "sm",
-  fontWeight: "600",
-
-  variants: {
-    shape: {
-      square: { color: "canvas" },
-      circle: { color: "emphasis" }
-    }
-  } as const
+  backgroundColor: "emphasis",
+  borderRadius: "lg"
 });
 
 interface NavigationSidebarIdentityProps {
-  shape: "square" | "circle";
   title: string;
   description?: ReactNode;
-  /** An image or icon; defaults to the title's initials. */
-  avatar?: ReactNode;
+  /** The logo or avatar before the title. */
+  media: ReactNode;
 }
 
 const NavigationSidebarIdentity = ({
-  shape,
   title,
   description,
-  avatar
+  media
 }: NavigationSidebarIdentityProps) => (
   <>
-    <NavigationSidebarAvatar aria-hidden={true} shape={shape}>
-      {avatar ?? (
-        <NavigationSidebarAvatarText shape={shape}>
-          {getNavigationSidebarInitials(title, shape === "square" ? 1 : 2)}
-        </NavigationSidebarAvatarText>
-      )}
-    </NavigationSidebarAvatar>
+    {media}
     <View flexGrow={1} flexShrink={1} minWidth={0}>
       <BodyText
         render="span"
@@ -230,10 +188,17 @@ const NavigationSidebarSwitcher = createStyledHOC(
       paddingLeft="xl"
       {...props}>
       <NavigationSidebarIdentity
-        shape="square"
         title={title}
         description={description}
-        avatar={logo}
+        media={
+          <NavigationSidebarLogo aria-hidden={true}>
+            {logo ?? (
+              <BodyText render="span" size="sm" color="canvas" fontWeight="600">
+                {title.trim().charAt(0).toUpperCase()}
+              </BodyText>
+            )}
+          </NavigationSidebarLogo>
+        }
       />
       <NavigationSidebarIcon>
         <ArrowsVertical aria-hidden={true} size={16} color="currentColor" />
@@ -348,7 +313,10 @@ const NavigationSidebarItemFrame = styled(View, {
   paddingVertical: "xl",
   borderRadius: "lg",
   cursor: "pointer",
-  backgroundColor: "transparent hover:secondary-hovered press:secondary-active",
+  // Stacking context so the hover fill (zIndex -1) sits behind the content.
+  position: "relative",
+  zIndex: 0,
+  backgroundColor: "transparent",
   borderWidth: 0,
   boxShadow: "focus-visible:ring-offset",
   outlineWidth: 0,
@@ -368,6 +336,22 @@ const NavigationSidebarItemFrame = styled(View, {
       }
     }
   } as const
+});
+
+// Wipes in from the left on hover and back out on leave.
+const NavigationSidebarItemHover = styled(View, {
+  displayName: "NavigationSidebarItemHover",
+  position: "absolute",
+  top: 0,
+  bottom: 0,
+  left: 0,
+  zIndex: -1,
+  width: "0% group-hover/navigationSidebarItem:100%",
+  borderRadius: "lg",
+  backgroundColor:
+    "secondary-hovered group-press/navigationSidebarItem:secondary-active",
+  pointerEvents: "none",
+  transition: "width 250ms ease-out, background-color 150ms"
 });
 
 const NavigationSidebarItemEnd = styled(Text, {
@@ -417,6 +401,7 @@ const NavigationSidebarItem = createStyledHOC(
   ) => (
     <NavigationSidebarItemFrame
       ref={forwardedRef}
+      group="navigationSidebarItem"
       {...(href && !disabled
         ? { href }
         : { render: "button", role: "button", type: "button" })}
@@ -426,6 +411,7 @@ const NavigationSidebarItem = createStyledHOC(
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : undefined}
       {...props}>
+      {active ? null : <NavigationSidebarItemHover aria-hidden={true} />}
       {icon ? (
         <NavigationSidebarIcon active={active}>{icon}</NavigationSidebarIcon>
       ) : null}
@@ -436,8 +422,8 @@ const NavigationSidebarItem = createStyledHOC(
         flexShrink={1}
         textAlign="left"
         numberOfLines={1}
-        color={active ? "primary" : "ink"}
-        fontWeight={active ? "600" : undefined}>
+        color={active ? "primary" : "emphasis"}
+        fontWeight={active ? "semibold" : undefined}>
         {children}
       </BodyText>
       {end === undefined || end === null ? null : (
@@ -513,7 +499,10 @@ export interface NavigationSidebarAccountExtraProps {
   name: string;
   /** A second line, such as the role or email. */
   description?: ReactNode;
-  /** A profile image; defaults to the name's initials. */
+  /**
+   * An `Avatar` (`size="sm"`), such as one with a `src` and `details` (a hover
+   * card about the user). Defaults to one with the name's initials.
+   */
   avatar?: ReactNode;
   /** Rendered after the name, such as a menu button. */
   end?: ReactNode;
@@ -533,12 +522,21 @@ const NavigationSidebarAccount = createStyledHOC(
     forwardedRef
   ) => (
     <NavigationSidebarAccountFrame ref={forwardedRef} {...props}>
-      <NavigationSidebarIdentity
-        shape="circle"
-        title={name}
-        description={description}
-        avatar={avatar}
-      />
+      {avatar ? (
+        <NavigationSidebarIdentity
+          title={name}
+          description={description}
+          media={avatar}
+        />
+      ) : (
+        <Avatar
+          name={name}
+          size="sm"
+          showName={true}
+          description={description}
+          flexGrow={1}
+        />
+      )}
       {end}
     </NavigationSidebarAccountFrame>
   ),

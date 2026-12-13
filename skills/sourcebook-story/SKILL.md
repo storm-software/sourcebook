@@ -92,7 +92,7 @@ Put the block directly above `export const story`. `@sourcebook/core` makes the 
 | Part | Becomes | Rules |
 | --- | --- | --- |
 | Summary (text before the first tag) | Page description and opening text | Required. The first paragraph is the description: one or two sentences about what the component is for and when to choose it. Add more paragraphs for alternatives or limits. |
-| `@anatomy` | **Anatomy** section | A Markdown list of the parts, in render order. Give the public name of each part (`Callout.Header`, a slot, or a prop that renders a part) and what it does. Use nested lists for nested parts. |
+| `@anatomy` | **Anatomy** section | A Markdown list of the parts, in render order. Give the public name of each part (`Callout.Header`, a slot, or a prop that renders a part) and what it does. Use nested lists for nested parts. This list stays text. A drawn anatomy SVG is `sourcebook-anatomy`, and only when the user asks for one. When both exist, they name the same parts. |
 | `@usage` | **Usage** section | When to use it and when not to. Include rules for content, keyboard, and screen readers, but only rules that the source or tests confirm. |
 | `@example` | **Examples** section | Repeat the tag for more examples. Each one is a copyable snippet that imports from the package's public name (from its `package.json`), not from the relative path. Put the code in a fenced block. |
 

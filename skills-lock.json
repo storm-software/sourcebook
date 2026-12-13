@@ -1,23 +1,44 @@
 {
-  "version": 1,
   "skills": {
     "grill-me": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
       "skillPath": "skills/productivity/grill-me/SKILL.md",
-      "computedHash": "9cdbb4b8f7a3aeaef82e6230c9e823500d4a8a1214c726cf342cf9829d34fc7d"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "next-dev-loop": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
+      "computedHash": "8ea92d8106d3968b7e0bf433fab5a1faf52b3011e5df8b45d05d36019c7b55ec",
       "skillPath": "skills/next-dev-loop/SKILL.md",
-      "computedHash": "c305c83b726212e0284930c65cded2c4a4ab85f9bfccfa83b62274247fe3580e"
+      "source": "vercel/next.js",
+      "sourceType": "github"
+    },
+    "shell-shock-add-command": {
+      "commit": "ec379bf03aa5e540c4a6b8d3fcaef18d0d25620a",
+      "computedHash": "5ed4d4da75788cf27bc7980870128a9a604b0af13b5f8733145c2eede8457837",
+      "skillPath": "skills/shell-shock-add-command/SKILL.md",
+      "source": "storm-software/shell-shock",
+      "sourceType": "github"
+    },
+    "shell-shock-best-practices": {
+      "commit": "ec379bf03aa5e540c4a6b8d3fcaef18d0d25620a",
+      "computedHash": "05cf072918009da74f2aecc883386008aead75f502a64b2a5c2fd40af99dd573",
+      "skillPath": "skills/shell-shock-best-practices/SKILL.md",
+      "source": "storm-software/shell-shock",
+      "sourceType": "github"
+    },
+    "shell-shock-init": {
+      "commit": "ec379bf03aa5e540c4a6b8d3fcaef18d0d25620a",
+      "computedHash": "08ffaf144d6ff80e392e20c846021c0438a5dba087a8b1de95fe781a890f9ffb",
+      "skillPath": "skills/shell-shock-init/SKILL.md",
+      "source": "storm-software/shell-shock",
+      "sourceType": "github"
     },
     "skill-creator": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/skill-creator/SKILL.md",
-      "computedHash": "5ea13a6d9f0d4bb694405d79acd00cadec0d21bb138c4dd10fcf3c500cb835c2"
+      "source": "anthropics/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

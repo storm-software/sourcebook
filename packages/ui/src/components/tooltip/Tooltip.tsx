@@ -1,5 +1,6 @@
 "use client";
 
+import { BodyText } from "../body-text";
 import type {
   ContainerSurfaceProps,
   ContainerVariant
@@ -9,17 +10,18 @@ import {
   containerShadows,
   containerVariants
 } from "../container";
-import type { GetProps, SizeTokens } from "@tamagui/core";
+import { AdaptContext, useAdaptContext } from "@tamagui/adapt";
+import type { GetProps, SizeTokens, TamaguiElement } from "@tamagui/core";
 import {
   createStyledContext,
   createStyledHOC,
   styled,
   withStaticProperties
 } from "@tamagui/core";
-import { usePopperContext } from "@tamagui/popper";
+import { usePopperContext, usePopperContextSlow } from "@tamagui/popper";
 import type { TooltipProps as TamaguiTooltipProps } from "@tamagui/tooltip";
 import { Tooltip as TamaguiTooltip } from "@tamagui/tooltip";
-import { Suspense } from "react";
+import { forwardRef, Suspense } from "react";
 
 export type TooltipVariant = ContainerVariant;
 
@@ -106,7 +108,7 @@ const TooltipArrow = (props: GetProps<typeof TamaguiTooltip.Arrow>) => {
           ? { marginLeft: borderWidth }
           : { marginTop: borderWidth };
 
-  return <TamaguiTooltip.Arrow {...props} {...inset} />;
+  return <TamaguiTooltip.Arrow size={12} {...props} {...inset} />;
 };
 
 // The `ContainerBackground` draws the surface. Positioned for it (Popper
@@ -124,8 +126,8 @@ const TooltipContent = styled(
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "transparent",
-    paddingVertical: "3xl",
-    paddingHorizontal: "2xl",
+    paddingVertical: "md",
+    paddingHorizontal: "lg",
     borderWidth: 0,
     borderRadius: "tooltip",
     x: "enter:0 exit:0",
@@ -137,10 +139,17 @@ const TooltipContent = styled(
     outlineOffset: "focus-visible:lg",
     outlineStyle: "focus-visible:solid"
   },
-  // Tamagui's `Tooltip.Content` HOC passes `backgroundColor="background"` to its
-  // inner content, and `styled()` turns ours into a class that loses to it, so
-  // forward it as a prop instead or the content shows Tamagui's background.
-  { inlineProps: new Set(["backgroundColor"]) }
+  // Tamagui's `Tooltip.Content` HOC passes `backgroundColor="background"`,
+  // `borderRadius="2"` and its own padding to its inner content, and `styled()`
+  // turns ours into classes that lose to them, so forward them as props.
+  {
+    inlineProps: new Set([
+      "backgroundColor",
+      "borderRadius",
+      "paddingVertical",
+      "paddingHorizontal"
+    ])
+  }
 );
 
 interface TooltipContentExtraProps extends Omit<
@@ -171,6 +180,11 @@ const TooltipContentImpl = createStyledHOC(
     forwardedRef
   ) => {
     const context = TooltipContext.useStyledContext();
+    // Tamagui's tooltip content has no adapt scope of its own, so inside an
+    // adapted Popover (a small-screen sheet) it took the Popover's and portaled
+    // into the sheet in place of the sheet's content. Shadow that scope with an
+    // inactive one, so the tooltip always floats.
+    const { scopeName: adaptScope } = useAdaptContext();
     const variant = variantProp ?? context.variant ?? "tertiary";
     const shadowStyle = shadowStyleProp ?? context.shadowStyle ?? "raised";
     const glass = glassProp ?? context.glass;
@@ -190,38 +204,81 @@ const TooltipContentImpl = createStyledHOC(
     };
 
     return (
-      <TooltipContent
-        ref={forwardedRef}
-        boxShadow={containerShadows[shadowStyle]}
-        backgroundColor={backgroundColor}
-        {...props}>
-        <ContainerBackground
-          variant={variant}
-          shadowStyle={shadowStyle}
-          glass={glass}
-          accented={accented}
-          {...overrides}
-        />
-        {hasArrow && (
-          <TooltipArrow
-            {...containerVariants[variant]}
-            {...(backgroundColor !== "transparent" && { backgroundColor })}
-            {...(accented && { borderColor: "primary" })}
-            {...(shadowStyle === "flat" && { borderWidth: 0 })}
+      <AdaptContext.Provider scope={adaptScope}>
+        <TooltipContent
+          ref={forwardedRef}
+          boxShadow={containerShadows[shadowStyle]}
+          backgroundColor={backgroundColor}
+          borderRadius="tooltip"
+          paddingVertical="md"
+          paddingHorizontal="lg"
+          {...props}>
+          {/* Tamagui wraps the children in a `display: contents` theme node, so
+            the layer's `borderRadius="inherit"` reads 0; set it directly. */}
+          <ContainerBackground
+            borderRadius={props.borderRadius ?? "tooltip"}
+            variant={variant}
+            shadowStyle={shadowStyle}
+            glass={glass}
+            accented={accented}
             {...overrides}
-            {...(arrowBorderColor && { borderColor: arrowBorderColor })}
           />
-        )}
-        {children}
-      </TooltipContent>
+          {hasArrow && (
+            <TooltipArrow
+              {...containerVariants[variant]}
+              {...(backgroundColor !== "transparent" && { backgroundColor })}
+              {...(accented && { borderColor: "primary" })}
+              {...(shadowStyle === "flat" && { borderWidth: 0 })}
+              {...overrides}
+              {...(arrowBorderColor && { borderColor: arrowBorderColor })}
+            />
+          )}
+          {typeof children === "string" ? (
+            <BodyText color="emphasis">{children}</BodyText>
+          ) : (
+            children
+          )}
+        </TooltipContent>
+      </AdaptContext.Provider>
     );
   },
   { displayName: "Tooltip" }
 );
 
+type TooltipTriggerProps = GetProps<typeof TamaguiTooltip.Trigger>;
+
+// Tamagui's `PopperAnchor` only wires `onHoverReference`/`onLeaveReference`
+// for a scoped anchor on web, and the tooltip's scope is `""`. Without them a
+// tooltip opens only if the pointer moves again after entering the trigger, so
+// entering and resting on it sometimes never opens it. Wire them here.
+const TooltipTriggerImpl = forwardRef<TamaguiElement, TooltipTriggerProps>(
+  ({ onMouseEnter, onMouseLeave, ...props }, ref) => {
+    const popper = usePopperContextSlow(
+      (props as { scope?: string }).scope ?? ""
+    );
+
+    return (
+      <TamaguiTooltip.Trigger
+        ref={ref}
+        {...props}
+        onMouseEnter={event => {
+          onMouseEnter?.(event);
+          popper.onHoverReference?.(event.nativeEvent);
+        }}
+        onMouseLeave={event => {
+          onMouseLeave?.(event);
+          popper.onLeaveReference?.();
+        }}
+      />
+    );
+  }
+);
+
+TooltipTriggerImpl.displayName = "TooltipTrigger";
+
 export const Tooltip = withStaticProperties(TooltipFrameImpl, {
   Content: TooltipContentImpl,
-  Trigger: TamaguiTooltip.Trigger
+  Trigger: TooltipTriggerImpl
 });
 
 /**
@@ -229,4 +286,4 @@ export const Tooltip = withStaticProperties(TooltipFrameImpl, {
  * client module (`Tooltip.Content` is undefined on the server).
  */
 export { TooltipContentImpl as TooltipContent };
-export const TooltipTrigger = TamaguiTooltip.Trigger;
+export const TooltipTrigger = TooltipTriggerImpl;

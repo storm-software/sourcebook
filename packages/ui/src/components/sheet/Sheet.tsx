@@ -1,6 +1,7 @@
 "use client";
 
 import { BodyText } from "../body-text";
+import { Button } from "../button";
 import type {
   ContainerSurfaceProps,
   ContainerVariant
@@ -11,6 +12,7 @@ import {
   getContainerForeground
 } from "../container";
 import { HeadingLargeText } from "../heading-text";
+import { Close } from "../icons";
 import {
   SCROLL_VIEW_CLASS_NAME,
   SCROLL_VIEW_STYLES,
@@ -25,7 +27,10 @@ import {
   DialogOverlay as TamaguiDialogOverlay
 } from "@tamagui/dialog";
 import { withStaticProperties } from "@tamagui/helpers";
-import { Sheet as TamaguiSheet } from "@tamagui/sheet";
+import {
+  Sheet as TamaguiSheet,
+  useSheetContext as useTamaguiSheetContext
+} from "@tamagui/sheet";
 import { XStack, YStack } from "@tamagui/stacks";
 import type { FC, ReactNode, PointerEvent as ReactPointerEvent } from "react";
 import {
@@ -40,7 +45,7 @@ import {
 import { PanResponder, Platform } from "react-native";
 
 export type SheetDirection = "top" | "right" | "bottom" | "left";
-export type SheetSize = "sm" | "md" | "lg";
+export type SheetSize = "xs" | "sm" | "md" | "lg";
 export type SheetVariant = ContainerVariant;
 
 const sheetSizeStyles: Record<
@@ -48,21 +53,25 @@ const sheetSizeStyles: Record<
   Record<SheetSize, Record<string, string>>
 > = {
   top: {
+    xs: { height: "20vw" },
     sm: { height: "30vw" },
     md: { height: "60vw" },
     lg: { height: "90vw" }
   },
   right: {
+    xs: { width: "20vw" },
     sm: { width: "30vw" },
     md: { width: "60vw" },
     lg: { width: "90vw" }
   },
   bottom: {
+    xs: { height: "20vw" },
     sm: { height: "30vw" },
     md: { height: "60vw" },
     lg: { height: "90vw" }
   },
   left: {
+    xs: { width: "20vw" },
     sm: { width: "30vw" },
     md: { width: "60vw" },
     lg: { width: "90vw" }
@@ -80,6 +89,9 @@ interface SheetContextValue {
   setFrameSize: (size: number) => void;
   transition: SheetProps["transition"];
   surface: ContainerSurfaceProps;
+  overlay: boolean;
+  /** Closes the dialog-based directions; a bottom sheet owns its own state. */
+  setDialogOpen: (open: boolean) => void;
 }
 
 const SheetContext = createContext<SheetContextValue | null>(null);
@@ -147,7 +159,10 @@ const getSheetSurface = (surface: ContainerSurfaceProps) => {
 
 const sheetLayoutStyles = {
   flexDirection: "column" as const,
-  overflow: "hidden" as const
+  // `clip` on web: `Sheet.Background` runs far past the frame's bottom, so a
+  // `hidden` frame can still be scrolled by code, and focusing into a sheet
+  // while it slides in scrolled its content up out of view.
+  overflow: (isWeb ? "clip" : "hidden") as "hidden"
 };
 
 const sheetFrameStyles = {
@@ -307,10 +322,7 @@ const SheetSheetHandle = styled(TamaguiSheet.Handle, {
 const SheetSheetScrollView = styled(TamaguiSheet.ScrollView, {
   displayName: "SheetScrollView",
   scrollEnabled: true,
-  marginRight: "xl",
-  // Pass this web-only CSS property through React Native Web rather than
-  // treating it as a Tamagui style prop.
-  style: { scrollbarGutter: "stable" } as any
+  marginRight: "xl"
 });
 
 const SheetDialogHandle = styled(XStack, {
@@ -358,15 +370,50 @@ const sheetFrameHandleInsetStyles: Record<
   left: { paddingRight: "3xl" }
 };
 
-export type SheetContainerProps = GetProps<typeof TamaguiSheet.Container>;
+export type SheetContainerProps = GetProps<typeof TamaguiSheet.Container> & {
+  /**
+   * Renders an X button in the frame's top-right corner that closes the sheet.
+   * Defaults to `true` when the sheet has no `overlay`, since clicking outside
+   * then no longer closes it.
+   */
+  closable?: boolean;
+};
 export type SheetBackgroundProps = GetProps<typeof TamaguiSheet.Background>;
 export type SheetFrameProps = SheetContainerProps;
 export type SheetOverlayProps = GetProps<typeof TamaguiSheet.Overlay>;
 export type SheetHandleProps = GetProps<typeof TamaguiSheet.Handle>;
 export type SheetScrollViewProps = GetProps<typeof TamaguiSheet.ScrollView>;
 
+const SheetCloseButton: FC = () => {
+  const { direction, setDialogOpen } = useSheetContext();
+  const { setOpen } = useTamaguiSheetContext();
+
+  return (
+    <Button
+      aria-label="Close"
+      tooltip="Close"
+      variant="ghost"
+      size="sm"
+      circular={true}
+      flexGrow={0}
+      position="absolute"
+      top="2xl"
+      right="2xl"
+      zIndex={10}
+      {...useSheetForeground()}
+      onPress={() =>
+        direction === "bottom" ? setOpen?.(false) : setDialogOpen(false)
+      }>
+      <Button.Icon>
+        <Close variant="bold" color="currentColor" />
+      </Button.Icon>
+    </Button>
+  );
+};
+
 const SheetDialogContainer: FC<SheetContainerProps> = ({
   children,
+  closable,
   ...props
 }) => {
   const {
@@ -376,7 +423,8 @@ const SheetDialogContainer: FC<SheetContainerProps> = ({
     dragging,
     setFrameSize,
     transition: sheetTransition,
-    surface
+    surface,
+    overlay
   } = useSheetContext();
   const {
     onLayout,
@@ -405,6 +453,10 @@ const SheetDialogContainer: FC<SheetContainerProps> = ({
       x={isVertical ? 0 : draggedOffset}
       y={isVertical ? draggedOffset : 0}
       transition={dragging ? "0ms" : transition}
+      // Without an overlay, only the close button, Escape or a drag closes it.
+      {...(!overlay && {
+        onInteractOutside: (event: { cancel: () => void }) => event.cancel()
+      })}
       onLayout={event => {
         const { height, width } = event.nativeEvent.layout;
         setFrameSize(isVertical ? height : width);
@@ -412,15 +464,24 @@ const SheetDialogContainer: FC<SheetContainerProps> = ({
       }}>
       {layer}
       {children}
+      {(closable ?? !overlay) && <SheetCloseButton />}
     </SheetDialogFrame>
   );
 };
 
-const SheetContainer: FC<SheetContainerProps> = ({ children, ...props }) => {
-  const { direction, size } = useSheetContext();
+const SheetContainer: FC<SheetContainerProps> = ({
+  children,
+  closable,
+  ...props
+}) => {
+  const { direction, size, overlay } = useSheetContext();
 
   if (direction !== "bottom") {
-    return <SheetDialogContainer {...props}>{children}</SheetDialogContainer>;
+    return (
+      <SheetDialogContainer closable={closable} {...props}>
+        {children}
+      </SheetDialogContainer>
+    );
   }
 
   return (
@@ -429,6 +490,7 @@ const SheetContainer: FC<SheetContainerProps> = ({ children, ...props }) => {
       {...(size ? sheetSizeStyles.bottom[size] : {})}
       {...props}>
       {children}
+      {(closable ?? !overlay) && <SheetCloseButton />}
     </SheetSheetContainer>
   );
 };
@@ -475,7 +537,11 @@ const SheetFrame: FC<SheetFrameProps> = ({ children, ...props }) => {
 };
 
 const SheetOverlay: FC<SheetOverlayProps> = props => {
-  const { direction } = useSheetContext();
+  const { direction, overlay } = useSheetContext();
+
+  if (!overlay) {
+    return null;
+  }
 
   if (direction === "bottom") {
     return <SheetSheetOverlay {...props} />;
@@ -636,6 +702,13 @@ export type SheetProps = Omit<GetProps<typeof TamaguiSheet>, "size"> & {
   theme?: string;
   direction?: SheetDirection;
   size?: SheetSize;
+  /**
+   * Draws `Sheet.Overlay` under the sheet and closes the sheet on a click
+   * outside it. When `false`, the page stays visible, outside clicks are
+   * ignored, and the frame gets a close button in its top-right corner (see
+   * `closable`). Defaults to `true`.
+   */
+  overlay?: boolean;
 } & ContainerSurfaceProps;
 
 const SNAP_POINTS = [80];
@@ -672,6 +745,7 @@ const SheetFrameImpl: FC<SheetProps> = ({
   accented,
   onOpenChange,
   open,
+  overlay = true,
   ...props
 }: SheetProps) => {
   const surface = useMemo(
@@ -871,7 +945,9 @@ const SheetFrameImpl: FC<SheetProps> = ({
       pointerHandlers,
       setFrameSize,
       transition,
-      surface
+      surface,
+      overlay,
+      setDialogOpen
     }),
     [
       direction,
@@ -882,7 +958,9 @@ const SheetFrameImpl: FC<SheetProps> = ({
       panHandlers,
       pointerHandlers,
       transition,
-      surface
+      surface,
+      overlay,
+      setDialogOpen
     ]
   );
   const deferPortal = !mounted && (modal || direction !== "bottom");

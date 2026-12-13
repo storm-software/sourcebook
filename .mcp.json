@@ -1,1 +1,26 @@
-/nix/store/l4jwhsnr7g4x7pfqxc12f2vg6q3h988w-mcp.json
+{
+  "mcpServers": {
+    "devenv": {
+      "args": [
+        "mcp"
+      ],
+      "command": "devenv",
+      "env": {
+        "DEVENV_ROOT": "/home/development/repos/sourcebook"
+      },
+      "type": "stdio"
+    },
+    "graphify": {
+      "args": [
+        "tool",
+        "run",
+        "--from",
+        "graphifyy[mcp]",
+        "graphify-mcp",
+        "/home/development/repos/sourcebook/graphify-out/graph.json"
+      ],
+      "command": "uv",
+      "type": "stdio"
+    }
+  }
+}
