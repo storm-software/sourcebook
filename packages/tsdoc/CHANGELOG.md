@@ -2,6 +2,12 @@
 
 # Changelog for Sourcebook - Tsdoc
 
+## [0.0.3](https://github.com/storm-software/sourcebook/releases/tag/tsdoc%400.0.3) (12/15/2026)
+
+### Features
+
+- **monorepo:** Added various displays to `@sourcebook/ui` and the `sourcebook-schema` skill ([04a50f8](https://github.com/storm-software/sourcebook/commit/04a50f8))
+
 ## [0.0.2](https://github.com/storm-software/sourcebook/releases/tag/tsdoc%400.0.2) (11/17/2026)
 
 ### Features
