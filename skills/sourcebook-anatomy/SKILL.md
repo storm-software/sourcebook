@@ -1,6 +1,6 @@
 ---
 name: sourcebook-anatomy
-description: Draws a static component-anatomy SVG from a component's source. The component is an isometric hairline solid in the Cyclone UI illustration style, with outside callout labels, leader lines, and a dot on each part. Use when the user asks for a component anatomy diagram, an anatomy vector, an anatomy SVG, or a labeled illustration of a component's parts. Not for interactive Cyclone UI illustrations, a Fumadocs `@anatomy` list, or Storybook stories.
+description: Draws a static component-anatomy SVG from a component's source. The component is an isometric hairline solid in the Cyclone UI illustration style, with outside callout labels, leader lines, and a dot on each part. Use when the user asks for a component anatomy diagram, an anatomy vector, an anatomy SVG, or a labeled illustration of a component's parts. Not for interactive Cyclone UI illustrations, a TSDoc `@anatomy` list, or Storybook stories.
 argument-hint: "[component file or directory]"
 license: Apache-2.0
 metadata:
@@ -19,10 +19,10 @@ One component, one pose, one file. No animation.
 ## 1. Read the source
 
 1. If the user names files or a directory, use only those. Otherwise stop and ask which component.
-2. Read the component, its public subcomponents, and the props or slots that render a visible region. Read an existing `*.story.tsx` `@anatomy` list when one is present. Base every part on these files.
+2. Read the component, its public subcomponents, and the props or slots that render a visible region. Read the `@anatomy` list in the component's TSDoc, or its Storybook meta's, when one is present. Base every part on these files.
 3. A part is a region the source renders: a compound part (`Dialog.Header`), a slot, or a prop that paints something the reader can point at.
 4. Skip hooks, context, class names, styles, and private helpers. Skip a string prop that only fills a part already labeled (`placeholder` on an input is not its own part).
-5. When a story `@anatomy` list exists, label those parts. When the list and the source disagree, follow the source and say what you dropped.
+5. When an `@anatomy` list exists, label those parts. When the list and the source disagree, follow the source and say what you dropped.
 
 ## 2. Place the callouts
 

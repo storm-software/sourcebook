@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "type": "module",
   "private": true,
-  "description": "Compile Sourcebook Markdown into documentation pages and generate component catalogs from story files",
+  "description": "Compile Sourcebook Markdown into documentation pages and generate TypeScript API references",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

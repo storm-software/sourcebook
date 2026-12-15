@@ -22,7 +22,6 @@ import type {
   GuidePerspective
 } from "@sourcebook/config";
 import type { PluggableList } from "unified";
-import type { TSDocCallout } from "./tsdoc.js";
 
 /**
  * One heading in a compiled page's table of contents.
@@ -78,7 +77,14 @@ export interface StructuredDataContent {
  * Searchable text extracted from the page, in document order.
  */
 export interface StructuredData {
+  /**
+   * Heading data.
+   */
   headings: StructuredDataHeading[];
+
+  /**
+   * Content data.
+   */
   contents: StructuredDataContent[];
 }
 
@@ -86,7 +92,14 @@ export interface StructuredData {
  * A field the compiler rejected.
  */
 export interface InvalidDocumentationField {
+  /**
+   * Field name.
+   */
   name: string;
+
+  /**
+   * Error message.
+   */
   message: string;
 }
 
@@ -146,6 +159,9 @@ export interface LoadDocumentationPagesOptions extends CompileDocumentationPageO
  * A documentation page compiled from Markdown.
  */
 export interface DocumentationPage {
+  /**
+   * Page kind.
+   */
   kind: DocumentationPageKind;
 
   /**
@@ -158,12 +174,39 @@ export interface DocumentationPage {
    */
   slug: string;
 
+  /**
+   * Page title.
+   */
   title: string;
+
+  /**
+   * Page description.
+   */
   description: string;
+
+  /**
+   * Page tags.
+   */
   tags: string[];
+
+  /**
+   * Page summary.
+   */
   summary?: string;
+
+  /**
+   * Page document type.
+   */
   documentType?: DocumentationDocumentType;
+
+  /**
+   * Page audience.
+   */
   audience?: string;
+
+  /**
+   * Page perspective.
+   */
   perspective?: GuidePerspective;
 
   /**
@@ -181,7 +224,14 @@ export interface DocumentationPage {
    */
   html: string;
 
+  /**
+   * Table of contents.
+   */
   toc: TocItem[];
+
+  /**
+   * Structured data.
+   */
   structuredData: StructuredData;
 
   /**
@@ -198,83 +248,4 @@ export interface DocumentationPage {
    * Fields that were present but not usable.
    */
   invalidFields: InvalidDocumentationField[];
-}
-
-/**
- * One entry of a story's `args` array.
- */
-export interface ComponentStoryVariant {
-  /**
-   * The `variant` name shown in the story panel.
-   */
-  name: string;
-
-  /**
-   * Source text of the `fixed` props, when the variant sets them.
-   */
-  fixed?: string;
-}
-
-/**
- * Documentation read from a Fumadocs Story file (`*.story.tsx`).
- */
-export interface ComponentStory {
-  /**
-   * Story file path passed to the parser.
-   */
-  path: string;
-
-  /**
-   * Name of the exported story, such as `story`.
-   */
-  exportName: string;
-
-  /**
-   * Source text of the `Component` option, such as `Callout`.
-   */
-  name: string;
-
-  /**
-   * Page slug from the file name: `Callout.story.tsx` becomes `callout`.
-   */
-  slug: string;
-
-  /**
-   * First paragraph of the TSDoc summary, on one line.
-   */
-  description: string;
-
-  /**
-   * Full TSDoc summary, as Markdown.
-   */
-  overview: string;
-
-  /** Markdown from `@remarks`, when present. */
-  remarks?: string;
-
-  /** Custom callout blocks in source order. */
-  callouts?: TSDocCallout[];
-
-  /** Markdown from each `@credit` and `@acknowledgements` block. */
-  acknowledgements?: string[];
-
-  /**
-   * Markdown from the `@anatomy` tag.
-   */
-  anatomy?: string;
-
-  /**
-   * Markdown from the `@usage` tag.
-   */
-  usage?: string;
-
-  /**
-   * Markdown from each `@example` tag. Unfenced examples are fenced as `tsx`.
-   */
-  examples: string[];
-
-  /**
-   * Named variants from an `args` array.
-   */
-  variants: ComponentStoryVariant[];
 }

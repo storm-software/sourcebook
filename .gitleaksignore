@@ -1,0 +1,2 @@
+# Fixture OAuth secret in the MCP docs example, not a real credential.
+packages/ui/src/components/model-context-protocol-docs/example.ts:generic-api-key:16

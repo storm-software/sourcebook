@@ -1,0 +1,167 @@
+import { BodyText } from "../body-text";
+import { HeadingSmallText } from "../heading-text";
+import { Close, Confirm } from "../icons";
+import { styled, withStaticProperties } from "@tamagui/core";
+import { Image } from "@tamagui/image";
+import { XStack, YStack } from "@tamagui/stacks";
+import type { GetProps } from "@tamagui/web";
+import type { ReactNode } from "react";
+
+const DesignGuidelineFrame = styled(YStack, {
+  name: "DesignGuideline",
+  role: "group",
+  width: "100%",
+  gap: "4xl"
+});
+
+const DesignGuidelineTitle = styled(HeadingSmallText, {
+  name: "DesignGuidelineTitle",
+  color: "emphasis"
+});
+
+const DesignGuidelineExamples = styled(XStack, {
+  name: "DesignGuidelineExamples",
+  flexWrap: "wrap",
+  gap: "7xl"
+});
+
+const DesignGuidelineExampleFrame = styled(YStack, {
+  name: "DesignGuidelineExample",
+  role: "figure",
+  flex: 1,
+  flexBasis: 280,
+  minWidth: 0,
+  gap: "3xl"
+});
+
+const DesignGuidelinePreview = styled(YStack, {
+  name: "DesignGuidelinePreview",
+  position: "relative",
+  overflow: "hidden",
+  alignItems: "center",
+  justifyContent: "center",
+  minHeight: 192,
+  padding: "8xl",
+  borderWidth: 1,
+  borderColor: "secondary",
+  borderRadius: "lg",
+  backgroundColor: "canvas"
+});
+
+const DesignGuidelineCaption = styled(XStack, {
+  name: "DesignGuidelineCaption",
+  alignItems: "flex-start",
+  gap: "2xl"
+});
+
+const DesignGuidelineLabel = styled(XStack, {
+  name: "DesignGuidelineLabel",
+  alignItems: "center",
+  flexShrink: 0,
+  gap: "lg"
+});
+
+export interface DesignGuidelineExampleProps
+  extends Omit<GetProps<typeof DesignGuidelineExampleFrame>, "children"> {
+  /** Text explaining why this usage is proper or improper. */
+  description?: ReactNode;
+  /** Image shown in the preview panel. Ignored when `children` is passed. */
+  src?: string;
+  /** Alternative text for `src`. */
+  alt?: string;
+  /** Overrides the default "Prefer" or "Avoid" label. */
+  label?: ReactNode;
+  /** Rendered example shown in the preview panel. */
+  children?: ReactNode;
+}
+
+const createExample = (
+  displayName: string,
+  theme: "success" | "danger",
+  defaultLabel: string,
+  icon: ReactNode
+) => {
+  const Example = ({
+    description,
+    src,
+    alt = "",
+    label = defaultLabel,
+    children,
+    ...rest
+  }: DesignGuidelineExampleProps) => (
+    <DesignGuidelineExampleFrame {...rest}>
+      <DesignGuidelinePreview theme={theme} padding={children ? undefined : 0}>
+        {children ??
+          (src ? (
+            <Image
+              src={src}
+              alt={alt}
+              position="absolute"
+              inset={0}
+              width="100%"
+              height="100%"
+              objectFit="cover"
+            />
+          ) : null)}
+      </DesignGuidelinePreview>
+      <DesignGuidelineCaption>
+        <DesignGuidelineLabel theme={theme}>
+          {icon}
+          <BodyText color="primary" fontWeight="bold" paddingVertical={0}>
+            {label}
+          </BodyText>
+        </DesignGuidelineLabel>
+        {description ? (
+          <BodyText color="subtle" flex={1} minWidth={0} paddingVertical={0}>
+            {description}
+          </BodyText>
+        ) : null}
+      </DesignGuidelineCaption>
+    </DesignGuidelineExampleFrame>
+  );
+  Example.displayName = displayName;
+
+  return Example;
+};
+
+const DesignGuidelinePrefer = createExample(
+  "DesignGuidelinePrefer",
+  "success",
+  "Prefer",
+  <Confirm size={16} color="primary" animated={false} variant="bold" />
+);
+
+const DesignGuidelineAvoid = createExample(
+  "DesignGuidelineAvoid",
+  "danger",
+  "Avoid",
+  <Close size={16} color="primary" animated={false} variant="bold" />
+);
+
+export interface DesignGuidelineProps
+  extends GetProps<typeof DesignGuidelineFrame> {
+  /** The guideline, shown above the examples. */
+  title?: ReactNode;
+}
+
+const DesignGuidelineImpl = ({
+  title,
+  children,
+  ...rest
+}: DesignGuidelineProps) => (
+  <DesignGuidelineFrame {...rest}>
+    {title ? <DesignGuidelineTitle>{title}</DesignGuidelineTitle> : null}
+    <DesignGuidelineExamples>{children}</DesignGuidelineExamples>
+  </DesignGuidelineFrame>
+);
+
+export const DesignGuideline = withStaticProperties(DesignGuidelineImpl, {
+  Prefer: DesignGuidelinePrefer,
+  Avoid: DesignGuidelineAvoid
+});
+
+/**
+ * Flat named exports for React Server Components, which cannot dot into a
+ * client module (`DesignGuideline.Prefer` is undefined on the server).
+ */
+export { DesignGuidelineAvoid, DesignGuidelinePrefer };

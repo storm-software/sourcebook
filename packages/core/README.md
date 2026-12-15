@@ -55,8 +55,6 @@ Compile Markdown from Sourcebook skills and hand-written files into documentatio
 
 Core also reads source documentation with `parseTSDocComment(comment)` and renders custom callouts and acknowledgements with `renderTSDocFeatures(parsed)`. The latter returns Markdown to include in a page passed to `compileDocumentationPage`.
 
-`parseComponentStory` and `generateComponentStoryPage` include `@remarks`, callout tags (`@note`, `@info`, `@tip`, `@important`, `@warning`, `@caution`, `@danger`), and repeatable `@credit` and `@acknowledgements` blocks alongside anatomy, usage, and examples. Existing stories without these tags keep their output.
-
 Use [`@sourcebook/tsdoc`](../tsdoc/README.md) to configure these tags for TSDoc tooling.
 
 ## TypeScript API references

@@ -422,7 +422,7 @@ description: Starts an action.
 documentType: reference
 ---
 
-import { story } from "./button.story";
+import { Button } from "./button";
 export const meta = { hidden: true };
 
 {/* A generated-page comment. */}
@@ -431,7 +431,7 @@ export const meta = { hidden: true };
 
 Press it {1 + 1} times.
 
-<story.WithControl />
+<Story component={Button} />
 
 <Callout type="warning">
 Keep the label short.
@@ -444,7 +444,7 @@ Keep the label short.
 
     expect(page.html).not.toMatch(/import|export|comment|1 \+ 1/);
     expect(page.html).toContain(
-      '<div data-mdx-component="story.WithControl"></div>'
+      '<div data-mdx-component="Story"></div>'
     );
     expect(page.html).toContain('<div data-mdx-component="Callout">');
     expect(page.html).toContain('<div class="demo" hidden>Inline</div>');

@@ -1,6 +1,6 @@
 ---
 name: sourcebook
-description: Runs a workspace documentation pass by following the sourcebook-tsdoc, sourcebook-story, sourcebook-docs, sourcebook-guide, sourcebook-openapi, sourcebook-readme, and sourcebook-editor skills one at a time. Use when a schedule or the user asks to document a repository that has never been through Sourcebook, or to update component stories and their catalog, Markdown docs, guides, OpenAPI descriptions, and READMEs after code changes. Not for a single README, one guide, one spec, a blog post, an ADR, or a review of one page.
+description: Runs a workspace documentation pass by following the sourcebook-tsdoc, sourcebook-schema, sourcebook-docs, sourcebook-guide, sourcebook-readme, and sourcebook-editor skills one at a time, and sourcebook-anatomy when the workspace config is or contains a design system. Use when a schedule or the user asks to document a repository that has never been through Sourcebook, or to update component pages and their catalog, Markdown docs, guides, API definition descriptions (OpenAPI, AsyncAPI, GraphQL, MCP tools), and READMEs after code changes. Not for a single README, one guide, one spec, a blog post, an ADR, or a review of one page.
 argument-hint: "[first|update] [baseline git ref]"
 license: Apache-2.0
 metadata:
@@ -12,11 +12,11 @@ metadata:
 
 Run one documentation pass over the workspace. Do the work by reading each skill below and following that skill, in order, one at a time. Finish the current skill and note what it wrote before starting the next. Follow the loaded skill when it is already available; otherwise read the sibling file.
 
-These files must sit next to this skill: `../sourcebook-tsdoc/SKILL.md`, `../sourcebook-story/SKILL.md`, `../sourcebook-docs/SKILL.md`, `../sourcebook-guide/SKILL.md`, `../sourcebook-openapi/SKILL.md`, `../sourcebook-readme/SKILL.md`, `../sourcebook-editor/SKILL.md`. If one is missing, stop and name it.
+These files must sit next to this skill: `../sourcebook-tsdoc/SKILL.md`, `../sourcebook-schema/SKILL.md`, `../sourcebook-docs/SKILL.md`, `../sourcebook-guide/SKILL.md`, `../sourcebook-readme/SKILL.md`, `../sourcebook-editor/SKILL.md`. When the list in section 3 includes `sourcebook-anatomy`, `../sourcebook-anatomy/SKILL.md` must sit next to them too. If one is missing, stop and name it.
 
 This skill does not run `sourcebook-blog` or `sourcebook-adr`.
 
-Write documentation only. TSDoc comment changes in maintained TypeScript source count as documentation; preserve executable code. Story files (`*.story.{js,jsx,ts,tsx}`) and the catalog pages generated from them count as documentation. Leave runtime implementation, generated specs, and tool-owned sections unchanged.
+Write documentation only. TSDoc comment changes in maintained TypeScript source count as documentation; preserve executable code. Storybook files (`*.stories.*`) are source: read them, do not edit them. Leave runtime implementation, generated specs, and tool-owned sections unchanged.
 
 ## 1. Classify the run
 
@@ -33,47 +33,59 @@ If the recorded sha is not in this clone, say so and do a first run.
 
 ## 2. Build the work list
 
-On an update run, diff that baseline to the working tree, including staged, unstaged, and untracked files. Keep source, tests, and project manifests. Ignore documentation output, story files, `README.md`, `guide/` and `guides/` files, OpenAPI and Swagger files, lockfiles, `.sourcebook-version`, and dependency or build directories (`node_modules`, `dist`, `build`, `out`, `coverage`, `vendor`, `.git`).
+On an update run, diff that baseline to the working tree, including staged, unstaged, and untracked files. Keep source, tests, and project manifests. Ignore documentation output, `README.md`, `guide/` and `guides/` files, OpenAPI, Swagger, and AsyncAPI files, lockfiles, `.sourcebook-version`, and dependency or build directories (`node_modules`, `dist`, `build`, `out`, `coverage`, `vendor`, `.git`).
 
 If that code diff is empty, write the current `HEAD` sha into `.sourcebook-version` when it differs, report that there is nothing to document, and stop.
 
-On a first run, the work list is the workspace. `sourcebook-story` and `sourcebook-docs` read `sourcebook.config.*` with `node`. If the reader fails, record the error, skip both skills, and continue with the others.
+On a first run, the work list is the workspace. `sourcebook-docs` reads `sourcebook.config.*` with `node`. If the reader fails, record the error, skip that skill, and continue with the others.
 
 Carry the mode, baseline, and code-change list into every skill. On a conflict about one of its files, that skill's rules win.
 
 ## 3. Run the skills
 
-Copy this list and complete it in order:
+Run `node <path-to-this-skill>/../sourcebook-docs/scripts/generate-cursor-rules.mjs <workspace-root>` before the list. It writes `.cursor/rules/docs-location.mdc` when `cursorRules` is true, and writes nothing when the flag is off or the workspace has no sourcebook config. If it fails, record the error and continue, and do not write `.sourcebook-version`.
+
+Run `node <path-to-this-skill>/../sourcebook-docs/scripts/read-config.mjs <workspace-root> docs` and parse its JSON stdout. The workspace is or contains a design system when any documentation object has `type: "design-system"`: the workspace config, one entry when the config is an array, or an object in `docs`. If the reader fails, record the error and continue.
+
+Copy this list and complete it in order. Omit `sourcebook-anatomy` unless that read found a design system.
 
 - [ ] sourcebook-tsdoc
-- [ ] sourcebook-story
+- [ ] sourcebook-schema
+- [ ] sourcebook-anatomy
 - [ ] sourcebook-docs
 - [ ] sourcebook-guide
-- [ ] sourcebook-openapi
 - [ ] sourcebook-readme
 - [ ] sourcebook-editor
 - [ ] `.sourcebook-version`
 
 ### sourcebook-tsdoc
 
-Read `../sourcebook-tsdoc/SKILL.md` and follow it. Run this before story and Markdown generation so those steps can use accurate source comments. On a first run, review maintained TypeScript across all workspace packages; on an update run, review affected declarations and comments made stale by the code-change list. Edit comments only. A workspace without maintained TypeScript is a finished skip.
+Read `../sourcebook-tsdoc/SKILL.md` and follow it. Run this before Markdown generation so those steps can use accurate source comments. On a first run, review maintained TypeScript across all workspace packages; on an update run, review affected declarations and comments made stale by the code-change list. Edit comments only. A workspace without maintained TypeScript is a finished skip.
 
-### sourcebook-story
+### sourcebook-schema
 
-Read `../sourcebook-story/SKILL.md` and follow it. Run it before `sourcebook-docs`, so that skill sees which components already have a generated page. This request is the confirmation to write story files and generate the catalog. Do not ask the user.
+Read `../sourcebook-schema/SKILL.md` and follow it. Run this before `sourcebook-docs`, whose API reference pages render these descriptions.
 
-- **Skip** this skill when the reader returns no `design-system` entry and the workspace has no story file, or when the skill finds no story factory. Report the setup steps that it lists. A skip is a finished step.
-- **First run:** write a story for each exported component, block, and layout that lacks one. Then generate the catalog.
-- **Update run:** add or update a story when a listed code change adds a component or changes its props, parts, variants, or behavior. Delete a story and its generated page when the component is gone, and say so. Then generate the catalog.
+- **First run:** every maintained OpenAPI, AsyncAPI, GraphQL, and MCP tool definition in the workspace.
+- **Update run:** definitions whose operations, channels, resolvers, or tool handlers the code diff touches. If none, skip this skill.
 
-If the catalog command stops because of a hand-written page, leave that page, report it, and continue.
+No definition is a finished step. Continue. Do not create a definition.
+
+### sourcebook-anatomy
+
+Read `../sourcebook-anatomy/SKILL.md` and follow it once per component, sequentially. Pass the component file or directory; do not ask which component. Run this before `sourcebook-docs`, whose component pages include the vector.
+
+- **First run:** every component in each design-system entry. Use its `components` paths when set; otherwise the component sources that entry's pages will document.
+- **Update run:** components the code-change list touches. If none, skip this skill.
+
+No component is a finished step. Continue.
 
 ### sourcebook-docs
 
 Read `../sourcebook-docs/SKILL.md` and follow it.
 
 - **First run:** create every page the surveyed code still lacks. Change an existing page when that code shows it is wrong or obsolete.
-- **Update run:** add, change, or remove a page only when a listed code change makes it missing, wrong, or obsolete. Leave accurate pages alone.
+- **Update run:** add, change, or remove a page only when a listed code change makes it missing, wrong, or obsolete. Leave accurate pages alone. A changed Storybook file (`*.stories.*`) counts: update the scenarios on that component's page.
 
 ### sourcebook-guide
 
@@ -93,15 +105,6 @@ The request for each flow already includes the details below, and it is the conf
 - **First run:** one guide for the primary flow of each documented project. Add an under-the-hood guide only when that project's main value is code a contributor extends. Skip a project with no such flow.
 - **Update run:** add a guide for a new primary flow. Update a guide when a listed code change makes its steps wrong. Delete a guide when its flow is gone, and say so.
 
-### sourcebook-openapi
-
-Read `../sourcebook-openapi/SKILL.md` and follow it.
-
-- **First run:** every maintained spec in the workspace.
-- **Update run:** specs whose implemented operations the code diff touches. If none, skip this skill.
-
-No spec is a finished step. Continue. Do not create a specification.
-
 ### sourcebook-readme
 
 Read `../sourcebook-readme/SKILL.md` and follow it.
@@ -111,10 +114,10 @@ Read `../sourcebook-readme/SKILL.md` and follow it.
 
 ### sourcebook-editor
 
-Read `../sourcebook-editor/SKILL.md` and follow it on the files this pass changed. The requested outcome is to improve those documents and apply the edits. Leave pages this pass did not touch, story files, and generated catalog pages.
+Read `../sourcebook-editor/SKILL.md` and follow it on the files this pass changed. The requested outcome is to improve those documents and apply the edits. Leave pages this pass did not touch and Storybook files.
 
 ## 4. Record the run and report
 
-Write the current `HEAD` sha into `.sourcebook-version` only when the pass finished. A missing spec, a skipped `sourcebook-story`, a catalog stopped by a hand-written page, or a project with no guide still counts as finished. A missing sibling skill, a failed docs reader, or an unidentified workspace does not: leave any existing file unchanged so the next run repeats this mode. Skip this write when step 2 already refreshed the file and stopped. If `HEAD` is unavailable after a finished pass, write `none` and say the next run will be a first run.
+Write the current `HEAD` sha into `.sourcebook-version` only when the pass finished. A missing API definition or a project with no guide still counts as finished. A missing sibling skill, a failed docs reader, or an unidentified workspace does not: leave any existing file unchanged so the next run repeats this mode. Skip this write when step 2 already refreshed the file and stopped. If `HEAD` is unavailable after a finished pass, write `none` and say the next run will be a first run.
 
 Report the mode, the baseline, each skill you ran or skipped and why, the files written or updated, and anything you could not verify. Commit or push only when the caller already asked, and include `.sourcebook-version` in that commit.

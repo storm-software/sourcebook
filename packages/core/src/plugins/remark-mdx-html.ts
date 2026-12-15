@@ -69,7 +69,7 @@ function transform(nodes: MdxNode[]): MdxNode[] {
 /**
  * Prepare an MDX tree for HTML output.
  * Imports, exports, and `{expressions}` are removed. A lowercase JSX element becomes that HTML element
- * with its string attributes. A component such as `<story.WithControl />` becomes a `div` or `span`
+ * with its string attributes. A component such as `<Story component={Button} />` becomes a `div` or `span`
  * placeholder with a `data-mdx-component` attribute, and keeps its children.
  */
 export const remarkMdxHtml: Plugin<[], Root> = () => tree => {

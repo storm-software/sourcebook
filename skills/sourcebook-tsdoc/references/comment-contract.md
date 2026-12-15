@@ -29,17 +29,17 @@ Preserve other presets and local definitions. Check existing definitions for con
 
 Each custom block may repeat. Empty blocks produce no feature. The renderer emits callouts in their source order, followed by acknowledgements in their source order.
 
-For story pages, `parseComponentStory` reads the comment above the first exported `defineStory()` variable. The first summary paragraph becomes the page description; the full summary becomes the overview. `generateComponentStoryPage` includes anatomy, usage, remarks, examples, custom callouts, and acknowledgements. Unfenced story examples are wrapped as TSX; explicitly fence examples to retain their intended language. Story parsing still requires a summary and `Component`.
+For design-system component pages, `sourcebook-docs` reads the comment on the component or its Storybook meta. The first summary paragraph becomes the page description. `@anatomy`, `@usage`, `@remarks`, `@example`, custom callouts, and acknowledgements become page sections, as listed in the design-system reference. Fence examples to keep their intended language.
 
 For ordinary TypeScript APIs, `generateApiReference(sources, options)` discovers exported declarations with TypeDoc and returns declaration pages, a generated index, and diagnostics. Each page includes Markdown and a compiled Sourcebook page. `writeApiReference(sources, outputDirectory, options)` writes owned generated Markdown pages and rejects warnings by default. Pass the workspace's tsconfig when needed; a barrel entry point defines the public surface, while source directories expand to maintained TypeScript files. Run generation only when the documentation task includes generating API output; a comment-only review does not authorize overwriting generated pages.
 
 API generation resolves inline `{@link Entity}`, `{@link Entity.id | its key}`, `{@linkcode Entity}`, external URL links, and `{@inheritDoc Entity}`. References use the public names in the analyzed export graph, including qualified members; an alias exported as `formatItem` uses `{@inheritDoc formatItem}`. Code spans and fences remain literal. Missing links and invalid or cyclic inheritance produce diagnostics rather than guessed destinations. Inspect diagnostics and generated links, then compile and inspect the actual output. `strict: true` makes the in-memory generator reject documentation warnings.
 
-The raw `parseTSDocComment` utility remains context-free. Standard tags such as `@param`, `@returns`, and `@throws` are retained in `tags`; API generation renders them using TypeDoc's declaration model, but they do not automatically become story sections. Story parsing does not itself have an API symbol graph: use Markdown links in a standalone story, or resolved API-page URLs. A custom tag unknown to Core is retained by the reader but has no built-in visual output.
+The raw `parseTSDocComment` utility remains context-free. Standard tags such as `@param`, `@returns`, and `@throws` are retained in `tags`; API generation renders them using TypeDoc's declaration model, but they do not automatically become component page sections. Component pages have no API symbol graph: use Markdown links or resolved API-page URLs. A custom tag unknown to Core is retained by the reader but has no built-in visual output.
 
 ## Example
 
-This story comment uses hypothetical content to show syntax. In a real review, confirm the component API and attribution from the workspace before writing it.
+This component comment uses hypothetical content to show syntax. In a real review, confirm the component API and attribution from the workspace before writing it.
 
 ````tsx
 /**
@@ -62,5 +62,5 @@ This story comment uses hypothetical content to show syntax. In a real review, c
  * <Badge>Ready</Badge>
  * ```
  */
-export const story = defineStory({ Component: Badge });
+export const Badge = (props: BadgeProps) => <Text {...props} />;
 ````

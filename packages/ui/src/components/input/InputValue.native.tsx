@@ -1,0 +1,209 @@
+"use client";
+
+import type { Mutable } from "@stryke/types/base";
+import type { GetProps } from "@tamagui/core";
+import { createStyledHOC, styled, useComposedRefs } from "@tamagui/core";
+import { registerFocusable } from "@tamagui/focusable";
+import type { ComponentProps, ComponentType } from "react";
+import { useEffect, useRef } from "react";
+import type {
+  TextInputChangeEvent,
+  TextInputKeyPressEvent,
+  TextInputSubmitEditingEvent
+} from "react-native";
+import { TextInput } from "react-native";
+import type { InputComponentProps } from "./types";
+import { baseInputStyle, InputContext, useInputBehavior } from "./utilities";
+
+/* eslint-disable ts/no-unused-vars --
+ * Web-only props are destructured so they are not forwarded to the native input.
+ */
+
+const BaseInputValue = styled(
+  TextInput,
+  baseInputStyle[0] as any,
+  baseInputStyle[1]
+);
+
+export const InputValue: ComponentType<InputComponentProps> = createStyledHOC(
+  BaseInputValue,
+  (
+    inProps: Omit<GetProps<typeof BaseInputValue>, "onChange" | "onInput"> &
+      InputComponentProps,
+    forwardedRef
+  ) => {
+    const {
+      disabled: contextDisabled,
+      readOnly: contextReadOnly,
+      name: contextName
+    } = InputContext.useStyledContext();
+    const {
+      onChange: contextOnChange,
+      onInput: contextOnInput,
+      onBlur,
+      onFocus,
+      name: behaviorName
+    } = useInputBehavior();
+
+    const {
+      // some of destructed props are just to avoid passing them to ...rest because they are not in native.
+      type,
+      onChange: inputOnChange,
+      onInput: inputOnInput,
+      // @ts-ignore
+      dirname,
+      max,
+      min,
+      minLength,
+      multiple,
+      name: _name,
+      required,
+      step,
+      disabled: _disabled,
+      readOnly: _readOnly,
+      id,
+      caretColor,
+      rows,
+      enterKeyHint,
+      returnKeyType,
+      onKeyDown,
+      render: _render,
+      inputMode,
+      ...rest
+    } = inProps;
+    const disabled = inProps.disabled ?? contextDisabled;
+    const readOnly = inProps.readOnly ?? contextReadOnly;
+    const name = inProps.name ?? behaviorName ?? contextName;
+    const onChange = inputOnChange ?? contextOnChange;
+    const onInput = inputOnInput ?? contextOnInput;
+
+    const ref = useRef<HTMLInputElement>(null);
+    const composedRefs = useComposedRefs<any>(forwardedRef, ref);
+
+    let secureTextEntry = false;
+    const cursorColor = caretColor;
+    let _returnKeyType = returnKeyType;
+    let _enterKeyHint = enterKeyHint;
+    if (enterKeyHint === "go") {
+      _returnKeyType = "go";
+      _enterKeyHint = undefined;
+    }
+
+    let _inputMode = inputMode;
+    if (type === "email") {
+      _inputMode = "email";
+    } else if (type === "tel") {
+      _inputMode = "tel";
+    } else if (type === "search") {
+      _inputMode = "search";
+    } else if (type === "url") {
+      _inputMode = "url";
+    } else if (type === "password") {
+      secureTextEntry = true;
+      _inputMode = "text";
+    } else if (type === "number") {
+      _inputMode = "numeric";
+    } else {
+      _inputMode = "text";
+    }
+
+    let showSoftInputOnFocus = true;
+    if (inputMode === "none") {
+      showSoftInputOnFocus = false;
+    }
+
+    const finalProps = {
+      ...rest,
+      inputMode: _inputMode,
+      showSoftInputOnFocus,
+      disabled,
+      id,
+      cursorColor,
+      enterKeyHint: _enterKeyHint,
+      returnKeyType: _returnKeyType,
+      secureTextEntry,
+      numberOfLines: rows ?? rest.numberOfLines
+    } as Mutable<ComponentProps<typeof BaseInputValue>>;
+
+    if (type === "textarea") {
+      finalProps.multiline = true;
+    }
+
+    if (onKeyDown) {
+      finalProps.onKeyPress = (e: TextInputKeyPressEvent) => {
+        const { key } = e.nativeEvent;
+        if (
+          key === "Backspace" ||
+          (type === "textarea" && key === "Enter") ||
+          key.length === 1
+        ) {
+          onKeyDown({
+            key,
+            type: "keydown"
+          } as any);
+        }
+      };
+
+      finalProps.onSubmitEditing = (_e: TextInputSubmitEditingEvent) => {
+        onKeyDown({
+          key: "Enter",
+          type: "keydown"
+        } as any);
+      };
+    }
+
+    if (onChange || onInput) {
+      finalProps.onChange = (event: TextInputChangeEvent) => {
+        const { text } = event.nativeEvent;
+        if (onInput) {
+          onInput(
+            new CustomEvent("input", {
+              detail: text
+            })
+          );
+        }
+
+        if (onChange) {
+          onChange(
+            new CustomEvent("change", {
+              detail: text
+            })
+          );
+        }
+      };
+    }
+
+    useEffect(() => {
+      if (!name) {
+        return;
+      }
+      if (disabled) {
+        return;
+      }
+
+      return registerFocusable(name, {
+        focusAndSelect: () => {
+          ref.current?.focus();
+          onFocus?.();
+        },
+        focus: () => {
+          onFocus?.();
+        }
+      });
+    }, [name, disabled, onFocus]);
+
+    return (
+      <BaseInputValue
+        onChange={_e => {}}
+        ref={composedRefs}
+        onBlur={onBlur}
+        onFocus={onFocus}
+        {...finalProps}
+        editable={!disabled && !readOnly}
+      />
+    );
+  }
+);
+
+/** @deprecated Use InputValue. */
+export { InputValue as Input };

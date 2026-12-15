@@ -5,10 +5,10 @@ packages:
 catalog:
   "@microsoft/tsdoc": ^0.17.1
   "@microsoft/tsdoc-config": ^0.18.3
-  "@cyclone-ui/cli": ^0.6.142
-  "@cyclone-ui/helpers": ^0.3.152
-  "@cyclone-ui/state": ^0.0.154
-  "@cyclone-ui/tokens": ^0.3.139
+  "@cyclone-ui/cli": ^0.6.150
+  "@cyclone-ui/helpers": ^0.3.159
+  "@cyclone-ui/state": ^0.0.161
+  "@cyclone-ui/tokens": ^0.3.146
   "@ls-lint/ls-lint": ^2.3.2
   "@nx/devkit": 23.1.1
   "@nx/eslint-plugin": 23.1.1
@@ -21,21 +21,21 @@ catalog:
   "@powerlines/plugin-tsdown": ^0.1.621
   "@powerlines/tsconfig": ^0.4.263
   "@powerlines/tsdoc": ^0.2.211
-  "@shell-shock/nx": ^0.0.110
-  "@storm-software/config": ^1.138.97
-  "@storm-software/config-tools": ^1.190.161
-  "@storm-software/cspell": ^0.46.228
-  "@storm-software/eslint": ^0.170.197
-  "@storm-software/eslint-plugin-pnpm": ^0.0.124
-  "@storm-software/git-tools": ^2.133.7
-  "@storm-software/linting-tools": ^1.134.92
-  "@storm-software/markdownlint": ^0.30.316
-  "@storm-software/pnpm-tools": ^0.7.175
-  "@storm-software/prettier": ^0.59.214
-  "@storm-software/tsconfig": ^0.48.227
-  "@storm-software/tsdoc": ^0.13.313
-  "@storm-software/untyped": ^0.24.303
-  "@storm-software/workspace-tools": ^1.297.33
+  "@shell-shock/nx": ^0.0.111
+  "@storm-software/config": ^1.138.98
+  "@storm-software/config-tools": ^1.190.162
+  "@storm-software/cspell": ^0.46.229
+  "@storm-software/eslint": ^0.170.198
+  "@storm-software/eslint-plugin-pnpm": ^0.0.125
+  "@storm-software/git-tools": ^2.133.8
+  "@storm-software/linting-tools": ^1.134.93
+  "@storm-software/markdownlint": ^0.30.317
+  "@storm-software/pnpm-tools": ^0.7.176
+  "@storm-software/prettier": ^0.59.215
+  "@storm-software/tsconfig": ^0.48.228
+  "@storm-software/tsdoc": ^0.13.314
+  "@storm-software/untyped": ^0.24.304
+  "@storm-software/workspace-tools": ^1.297.34
   "@tamagui/adapt": 3.3.2
   "@tamagui/animate-presence": 3.3.2
   "@tamagui/constants": 3.3.2
@@ -62,7 +62,7 @@ catalog:
   "@types/hast": ^3.0.5
   "@types/mdast": ^4.0.4
   "@types/node": ^25.9.13
-  "@types/react": ^19.3.3
+  "@types/react": ^19.3.4
   "@types/react-dom": ^19.3.0
   "@typescript/native-preview": 7.0.0-dev.20251218.3
   copyfiles: ^2.4.1
@@ -78,7 +78,7 @@ catalog:
   motion: ^11.18.2
   nx: 23.1.1
   powerlines: ^0.47.220
-  prettier: ^3.10.2
+  prettier: ^3.10.3
   react: ^19.3.1
   react-dom: ^19.3.1
   react-native: ^0.87.1
@@ -89,16 +89,17 @@ catalog:
   remark-gfm: ^4.0.1
   remark-mdx: ^3.1.1
   remark-rehype: ^11.1.2
-  rimraf: ^6.1.4
+  rimraf: ^6.1.5
   typedoc: ^0.28.20
   unified: ^11.0.5
   verdaccio: 6.0.5
   vfile: ^6.0.3
-  vite: ^8.4.2
+  vite: ^8.4.3
   vitest: ~4.1.12
   c12: ^3.3.4
   yaml: ^2.9.1
   zx: ^8.8.5
+  "@types/chroma-js": ^3.1.3
 cleanupUnusedCatalogs: true
 catalogMode: strict
 linkWorkspacePackages: true

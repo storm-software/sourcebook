@@ -73,7 +73,8 @@ test("docs reader returns only shared and docs configuration", async () => {
         illustrations: "assets/illustrations",
         components: "src/components",
         blocks: "src/blocks",
-        layouts: "src/layouts"
+        layouts: "src/layouts",
+        guidelines: ["docs/guidelines"]
       }
     ],
     blog: {

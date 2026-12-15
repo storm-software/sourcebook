@@ -22,8 +22,6 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   compileDocumentationPage,
-  generateComponentStoryPage,
-  parseComponentStory,
   parseTSDocComment,
   renderTSDocFeatures
 } from "./index.js";
@@ -120,26 +118,6 @@ describe("TSDoc features", () => {
     expect(page.html).toContain("admonition-danger");
     expect(page.html).toContain('href="https://example.com/ada"');
     expect(page.toc.map(item => item.title)).toContain("Acknowledgements");
-  });
-
-  it("includes custom sections in generated story MDX and its compiled HTML", () => {
-    const story = parseComponentStory(
-      `/**
- * Shows a badge.
- * @remarks Works inline.
- * @warning Do not use color alone.\n *\n * Include a label.
- * @credit [Design team](https://example.com/team)
- */
-export const story = defineStory({ Component: Badge });`,
-      "badge.story.tsx"
-    );
-    const source = generateComponentStoryPage(story, "./badge.story.tsx");
-    const page = compileDocumentationPage(source, { path: "badge.mdx" });
-    expect(page.html).toContain("Works inline.");
-    expect(page.html).toContain("admonition-warning");
-    expect(page.html).toContain("Include a label.");
-    expect(page.html).toContain('href="https://example.com/team"');
-    expect(story.description).toBe("Shows a badge.");
   });
 
   it("ignores empty custom blocks and preserves comments without custom features", () => {

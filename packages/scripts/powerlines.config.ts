@@ -24,7 +24,7 @@ import { defineConfig } from "powerlines/config";
 const JITI_BABEL = `"../dist/babel.cjs"`;
 
 export default defineConfig({
-  input: ["src/read-config.ts"],
+  input: ["src/read-config.ts", "src/generate-cursor-rules.ts"],
   output: {
     dts: false,
     format: ["esm"],

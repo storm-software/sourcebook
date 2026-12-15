@@ -79,7 +79,7 @@ Guidelines:
 ## 4. Deliver
 
 - **Chat:** give the walk-through as the response.
-- **File:** write the Markdown to the requested path (if only a folder is given, use `<folder>/<functionality-slug>.md`). `@sourcebook/core` compiles that file as a guide, so start it with YAML front matter: `title`, `description`, `audience`, and `perspective` (`under-the-hood` or `hands-on`). Add `tags` only when they are accurate. Chat output does not need front matter. Do not overwrite an existing file without confirming. Report the path written.
+- **File:** write the Markdown to the requested path (if only a folder is given, use `<folder>/<functionality-slug>.md`). Before writing, run `node <path-to-this-skill>/../sourcebook-docs/scripts/generate-cursor-rules.mjs <workspace-root>`. When `cursorRules` is true it writes `.cursor/rules/docs-location.mdc`; put the guide where that rule says. When the command writes nothing, keep the requested path. Stop if the command fails. `@sourcebook/core` compiles that file as a guide, so start it with YAML front matter: `title`, `description`, `audience`, and `perspective` (`under-the-hood` or `hands-on`). Add `tags` only when they are accurate. Chat output does not need front matter. Do not overwrite an existing file without confirming. Report the path written.
 
 ```markdown
 ---

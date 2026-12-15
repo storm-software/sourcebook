@@ -46,7 +46,7 @@ Use `@note`, `@info`, `@tip`, `@important`, `@warning`, `@caution`, and `@danger
 
 Use repeatable `@credit` or `@acknowledgements` blocks for attribution already supplied by the user or present in the repository. Preserve names, links, and licensing context. Never invent contributors or turn a credit into a license replacement.
 
-For an existing story, keep its summary above the exported `defineStory()` variable statement. Preserve `@anatomy`, `@usage`, and fenced `@example` blocks. Use `sourcebook-story` when the task requires creating or changing a story's code or regenerating its catalog.
+On a component or a Storybook meta, preserve `@anatomy`, `@usage`, and fenced `@example` blocks: `sourcebook-docs` writes them into the component's page. Use `sourcebook-docs` when the task requires writing or updating that page.
 
 Do not install packages or change configuration as a side effect of a comment pass. When custom tags are needed but not configured, report the small setup from the reference. Apply setup only when the user also requests it.
 

@@ -18,6 +18,38 @@
 
 export type ProjectType = "application" | "library" | "design-system";
 
+export interface SourcebookLLMConfig {
+  /**
+   * Should a `llms.txt` file be generated?
+   *
+   * @summary
+   * If true, a `llms.txt` file will be generated in the output path. `llms.txt` are an index of your docs, linking the Markdown of each page
+   *
+   * @defaultValue false
+   */
+  llms?: boolean;
+
+  /**
+   * Should a `llms-full.txt` file be generated?
+   *
+   * @summary
+   * If true, a `llms-full.txt` file will be generated in the output path. `llms-full.txt` is a full index of your docs, linking the Markdown of each page and all the other files in your project.
+   *
+   * @defaultValue false
+   */
+  llmsFull?: boolean;
+
+  /**
+   * Should markdown files be generated for each page?
+   *
+   * @summary
+   * If true, a markdown file will be generated for each page in the output path.
+   *
+   * @defaultValue false
+   */
+  md?: boolean;
+}
+
 export interface SourcebookDocsConfig {
   /**
    * The output path for the generated files.
@@ -135,6 +167,12 @@ export interface SourcebookDesignSystemDocsConfig extends SourcebookDocsConfig {
    * A path (or paths) to the layout files or directories.
    */
   layouts?: string | string[];
+
+  /**
+   * A path (or paths) to design guideline files or directories, such as
+   * principles, usage rules, content style, and do and don't references.
+   */
+  guidelines?: string | string[];
 }
 
 export interface SourcebookBlogConfig {
@@ -199,6 +237,16 @@ export interface SourcebookConfig {
    * Configuration for the blog section of the project.
    */
   blog?: SourcebookBlogConfig;
+
+  /**
+   * Whether to write Cursor rules for where generated documentation goes.
+   *
+   * @summary
+   * If true, documentation skills write `.cursor/rules/docs-location.mdc` from the configured project types (application variant, library, design system, or a mix).
+   *
+   * @defaultValue false
+   */
+  cursorRules?: boolean;
 
   /**
    * Extra instructions for documentation and blog generation.

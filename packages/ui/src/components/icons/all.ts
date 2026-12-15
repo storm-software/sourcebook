@@ -842,7 +842,8 @@ import { Nx } from "./icons/Nx";
 import { Oauth } from "./icons/Oauth";
 import { Omarchy } from "./icons/Omarchy";
 import { Onnx } from "./icons/Onnx";
-import { Openai } from "./icons/Openai";
+import { OpenAI } from "./icons/OpenAI";
+import { OpenAIAlt } from "./icons/OpenAIAlt";
 import { OpenapiInitiative } from "./icons/OpenapiInitiative";
 import { Openbsd } from "./icons/Openbsd";
 import { OpenBugBounty } from "./icons/OpenBugBounty";
@@ -2034,7 +2035,8 @@ export const allIcons: { [component: string]: IconComponent } = {
   Oauth,
   Omarchy,
   Onnx,
-  Openai,
+  OpenAI,
+  OpenAIAlt,
   OpenapiInitiative,
   Openbsd,
   OpenBugBounty,

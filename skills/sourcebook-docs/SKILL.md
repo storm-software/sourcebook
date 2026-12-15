@@ -11,10 +11,10 @@ metadata:
 
 Document the projects described by the target workspace's `sourcebook.config.*`.
 
-1. Identify the workspace root from the request or current workspace. Run `node <path-to-this-skill>/scripts/read-config.mjs <workspace-root> docs` and parse its JSON stdout. The reader loads the config with c12, validates documentation values, supplies defaults, and omits unrelated options. Stop and report an error if it fails.
+1. Identify the workspace root from the request or current workspace. Run `node <path-to-this-skill>/scripts/read-config.mjs <workspace-root> docs` and parse its JSON stdout. The reader loads the config with c12, validates documentation values, supplies defaults, and omits unrelated options. Stop and report an error if it fails. If any returned config object has `cursorRules: true`, run `node <path-to-this-skill>/scripts/generate-cursor-rules.mjs <workspace-root>` before writing pages. It writes `.cursor/rules/docs-location.mdc` from the configured project types and prints JSON (`written` lists the files). Follow that rule for output paths. Stop and report the error if the command fails.
 2. Process each root config object when `config` is an array, then process every object in its `docs` option. Select **only** the reference matching the documentation object's `type`: [application](references/application.md), [library](references/library.md), or [design-system](references/design-system.md). Read its associated path fields, inspect those locations, and follow that type's guidance. If a path field is absent, inspect the workspace to locate the relevant project material; do not invent a source path.
 3. Use root values for each documented project: `displayName`, `homepage`, and `description` provide project context. Apply the root `instructions` to all of its documentation, then apply each documentation object's `instructions` to that object. Ground claims in inspected files and preserve existing user content when updating documents.
-4. Write Markdown under each documentation object's `outputPath` (default `docs`). With the root object's `useLocalOutput: true` (default), place documentation under each identified project's own directory; with `false`, place it under the workspace root. Resolve project directories from the repository's structure and manifests. Check final paths remain within the workspace, avoid collisions across config entries, and report the files written.
+4. Write Markdown (`.md`), or MDX (`.mdx`) when a page uses a [docs section component](#mdx-pages), under each documentation object's `outputPath` (default `docs`). With the root object's `useLocalOutput: true` (default), place documentation under each identified project's own directory; with `false`, place it under the workspace root. Resolve project directories from the repository's structure and manifests. Check final paths remain within the workspace, avoid collisions across config entries, and report the files written.
 5. Use only the scoped JSON returned by the reader. Do not read or apply `blog` configuration; `sourcebook-blog` owns it.
 
 The config selects projects and guidance, not an exact document list. Choose useful Markdown pages based on the inspected project and the user's request. Install this skill with its `scripts/` and `references/` directories. The scripts bundle `c12` and need no package install.
@@ -115,3 +115,54 @@ tags: [setup]
 ## Markdown the compiler understands
 
 The compiler uses remark and rehype. Write GitHub Flavored Markdown, including tables, task lists, strikethrough, footnotes, and GitHub alerts (`> [!NOTE]`). `:::note` blocks closed by `:::` become admonitions; a bracketed title such as `:::tip[Fast path]` sets the label. End a heading with `[#custom-id]` to choose its id. End a heading with `[!toc]` to keep it out of the table of contents, or `[toc]` to include it and omit it from the body. Level-1 headings are the page title and stay out of the table of contents unless marked `[toc]`.
+
+## MDX pages
+
+Use MDX only where a page needs a live or data-driven block, such as a design-system item page or an [API reference page](#api-reference-pages). Write every other page as Markdown. MDX pages follow the [Fumadocs](https://www.fumadocs.dev/docs/markdown) model:
+
+- **Front matter is the header.** The docs page renders `title` and `description` above the body. Do not repeat them as a `# Heading` or a first paragraph.
+- **Markdown owns the outline.** Write each section as a `##` heading, so the table of contents, heading ids, and search index come from the source. The section components render no headings of their own.
+- **Prose stays Markdown.** Write descriptions, guidelines, lists, and callouts as Markdown. Use a component only for a block Markdown cannot express: a live example, a swatch grid, a font specimen, a prop table, or an install command.
+- **Code is a fenced block.** Put usage source in a ` ```tsx ` fence under the example, not in a component prop.
+- **Leave out empty sections.** Write a heading only when the source gives it content. Do not write a heading with a placeholder under it.
+
+`@sourcebook/ui` exports `mdxComponents`: the element overrides plus every section component. When the docs app registers it (for example `getMDXComponents()` in a Fumadocs `mdx-components.tsx` returns `{ ...mdxComponents, ...components }`), use the components without imports. Otherwise import the ones a page uses from `@sourcebook/ui`. Always import the documented item itself, such as the component passed to `<Story component={Button} />`.
+
+Write valid MDX: use `{/* comments */}` instead of HTML comments, escape a literal `{` or `<` in prose, and pass arrays and objects as expressions (`tokens={[{ name: "color.ink", value: "#111" }]}`). Copy names and values from the inspected source; do not round, rename, or invent them.
+
+These components need an app that renders MDX, such as Fumadocs. `DocsBody` renders the HTML that `@sourcebook/core` compiles, which keeps a component's children but drops its props.
+
+The section components and the section order for each kind of design-system page are listed in the [design-system reference](references/design-system.md#mdx-section-components).
+
+## API reference pages
+
+When a documented project has an OpenAPI, AsyncAPI, GraphQL, or Model Context Protocol (MCP) definition, write one `.mdx` reference page per definition at `<outputPath>/api/<slug>.mdx`. The slug is the API name in kebab case. Set `documentType: reference`. The component renders the definition's own descriptions, so `sourcebook-schema` owns that prose; do not repeat it on the page.
+
+| Definition | Component | Data |
+| --- | --- | --- |
+| OpenAPI 3.x | `<OpenAPIDocs document={spec} />` | The parsed spec. Only internal `$ref`s are followed. |
+| AsyncAPI 3.x | `<AsyncAPIDocs document={spec} />` | The parsed document. |
+| GraphQL | `<GraphQLDocs introspection={schema} endpoint="…" />` | The `data` of an introspection query, from an introspection JSON the workspace already commits or generates. `endpoint` only when the source names one. |
+| MCP | `<ModelContextProtocolDocs document={{ serverInfo, url, instructions, auth, tools }} />` | `tools` is the `tools/list` result. `url` is the server's Streamable HTTP endpoint. |
+
+- **Import the definition.** Import the file so the page follows the source: `import spec from "../../openapi.json"`. A YAML file needs a YAML loader in the docs app. Do not write a JSON copy of a definition.
+- **The header comes from front matter.** Pass `hideInfo` so the component does not repeat the title and description. The component renders a heading and anchor for each operation, channel, field, or tool. It is the only content on the page that writes its own headings.
+- **Turn off the playground by default.** The "Try it" button sends real requests from the reader's browser. Pass `playground={false}` unless the README or docs name the server as a public sandbox.
+- **Write prose only for what the definition does not say**, such as how to get credentials, under a `##` heading above the component.
+- **Use Markdown when the component cannot read the definition.** This applies to Swagger 2.0, AsyncAPI 2.x, a GraphQL schema with no introspection JSON, an MCP server with no HTTP endpoint, and an MCP server that builds its schemas in code (such as Zod) with no `tools/list` snapshot. Follow the type reference's API section and report why.
+
+```mdx
+---
+title: Orders API
+description: Create, list, and cancel orders over HTTP.
+documentType: reference
+---
+
+import spec from "../../openapi.json";
+
+## Authentication
+
+Create a key on the **Settings → API keys** page.
+
+<OpenAPIDocs document={spec} hideInfo playground={false} />
+```

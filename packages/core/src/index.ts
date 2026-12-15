@@ -26,17 +26,10 @@ export { generateApiReference, writeApiReference } from "./api.js";
 export { compileDocumentationPage } from "./compile.js";
 export { DocumentationPageError } from "./errors.js";
 export { loadDocumentationPage, loadDocumentationPages } from "./load.js";
-export {
-  generateComponentStoryPage,
-  parseComponentStory,
-  writeComponentCatalog
-} from "./story.js";
 export { parseTSDocComment, renderTSDocFeatures } from "./tsdoc.js";
 export type { TSDocBlock, TSDocCallout, TSDocComment } from "./tsdoc.js";
 export type {
   CompileDocumentationPageOptions,
-  ComponentStory,
-  ComponentStoryVariant,
   DocumentationPage,
   InvalidDocumentationField,
   LoadDocumentationPagesOptions,

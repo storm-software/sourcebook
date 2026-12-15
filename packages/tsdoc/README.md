@@ -51,7 +51,7 @@
 
 # Sourcebook - TSDoc
 
-Shared TSDoc configuration for Sourcebook source comments and component stories. This package ships JSON files directly and needs no build step.
+Shared TSDoc configuration for Sourcebook source comments and component documentation. This package ships JSON files directly and needs no build step.
 
 Install it as a development dependency and extend the recommended preset:
 
@@ -66,7 +66,7 @@ Keep existing presets and local definitions. `recommended.json` combines `core.j
 
 | Tags | Sourcebook output |
 | --- | --- |
-| `@anatomy`, `@usage` | Story page sections |
+| `@anatomy`, `@usage` | Anatomy and Guidelines sections of a design-system component page |
 | `@note`, `@info`, `@important` | Information callout |
 | `@tip` | Discovery callout |
 | `@warning`, `@caution` | Warning callout |
@@ -87,6 +87,6 @@ Callouts and acknowledgements are repeatable block tags. Put each on its own lin
  */
 ```
 
-`@sourcebook/core` exports `parseTSDocComment` and `renderTSDocFeatures` for these custom blocks. Story pages include them automatically. Its `generateApiReference` and `writeApiReference` functions discover TypeScript declarations and generate API pages, resolving inline links and inherited documentation through TypeDoc. The raw block reader remains context-free. Other documentation tools need their own rendering integration: configuring a tag does not make it visible in every generator.
+`@sourcebook/core` exports `parseTSDocComment` and `renderTSDocFeatures` for these custom blocks. Its `generateApiReference` and `writeApiReference` functions discover TypeScript declarations and generate API pages, resolving inline links and inherited documentation through TypeDoc. The raw block reader remains context-free. Other documentation tools need their own rendering integration: configuring a tag does not make it visible in every generator.
 
 To add a feature, define the tag in the appropriate preset, implement its extraction and rendering in Core, add a source-to-HTML test, and update the `sourcebook-tsdoc` skill's comment contract. Adding a callout tag to `callouts.json` automatically makes Core classify it as a callout; also ensure Core's admonition compiler supports its visual type.
